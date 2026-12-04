@@ -90,19 +90,19 @@ export default function ComparisonConclusion({
       {result.note ? (
         <div className="grid gap-3 md:grid-cols-2">
           <div className="min-w-0 rounded-xl bg-surface p-4">
-            <h3 className="text-sm font-semibold text-dark">Срок привоза</h3>
-            <p className="mt-1 text-sm leading-6 text-muted">{result.description}</p>
+            <h3 className="text-base font-semibold text-dark">Срок привоза</h3>
+            <p className="mt-1 text-base leading-7 text-muted">{result.description}</p>
           </div>
           <div className="min-w-0 rounded-xl bg-surface p-4">
-            <h3 className="text-sm font-semibold text-dark">Что влияет на цену</h3>
-            <p className="mt-1 text-sm leading-6 text-muted">{result.note}</p>
+            <h3 className="text-base font-semibold text-dark">Что влияет на цену</h3>
+            <p className="mt-1 text-base leading-7 text-muted">{result.note}</p>
           </div>
         </div>
       ) : (
         <div className="max-w-[88ch] text-base leading-7 text-dark">
           <p>{result.description}</p>
           {warning && (
-            <ul className="mt-2 list-disc space-y-1 pl-4 text-sm font-medium leading-6 text-amber-950">
+            <ul className="mt-2 list-disc space-y-1 pl-4 text-sm font-medium leading-6 text-amber-900">
               {result.restrictions.map((reason) => <li key={reason}>{reason}</li>)}
             </ul>
           )}

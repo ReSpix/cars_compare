@@ -56,7 +56,7 @@ export default function SearchableSelect({
           className={clsx(
             'relative rounded-xl border bg-white transition focus-within:border-brand focus-within:ring-4 focus-within:ring-brand/10',
             error
-              ? 'border-red-300'
+              ? 'border-brand-soft'
               : highlight
                 ? 'border-dark/20 bg-surface/60'
                 : 'border-border hover:border-brand/35',
@@ -119,7 +119,7 @@ export default function SearchableSelect({
       )}
       {error && (
         <div
-          className="mt-1.5 flex items-center gap-2 text-xs text-red-700"
+          className="mt-1.5 flex items-center gap-2 text-xs text-brand-dark"
           role="alert"
         >
           Не удалось загрузить список

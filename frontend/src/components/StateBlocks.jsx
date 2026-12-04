@@ -15,7 +15,7 @@ export function EmptyState({ title, text }) {
   return (
     <div className="bg-white border border-dashed border-brand-soft rounded-2xl p-12 text-center">
       <Compass className="w-10 h-10 mx-auto mb-4 text-brand/40" />
-      <h3 className="font-bold text-dark text-lg mb-1">{title}</h3>
+      <h3 className="mb-1 text-base font-bold text-dark">{title}</h3>
       <p className="text-sm text-muted max-w-md mx-auto">{text}</p>
     </div>
   )
@@ -71,7 +71,7 @@ export function Section({ id, icon: Icon, title, subtitle, action, children }) {
             <Icon className="w-5 h-5 text-brand" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-dark leading-tight">
+            <h2 className="text-xl font-bold leading-tight text-dark">
               {title}
             </h2>
             {subtitle && (

@@ -27,7 +27,7 @@ export default function AuctionSampleInfo({ auctions }) {
               : 'Период выборки: нет лотов с ценой'}
         </span>
         {period && dated < count && (
-          <span className="text-amber-700">
+          <span className="text-amber-800">
             Даты известны для {dated} из {count} лотов
           </span>
         )}

@@ -25,7 +25,7 @@ export default function BudgetFields({ values, onChange, error, disabled }) {
           onChange={(to) => onChange({ to })}
         />
       </div>
-      {error && <p role="alert" className="mt-2 text-sm text-red-700">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-sm text-brand-dark">{error}</p>}
     </fieldset>
   )
 }
@@ -52,7 +52,7 @@ function BudgetInput({ label, value, invalid, onChange }) {
         aria-invalid={invalid || undefined}
         className={clsx(
           'block w-full rounded-xl border bg-white px-3.5 py-3 text-sm text-dark outline-none transition placeholder:text-muted/80 hover:border-brand/35 focus:border-brand focus:ring-4 focus:ring-brand/10 disabled:cursor-not-allowed disabled:bg-surface disabled:opacity-60',
-          invalid ? 'border-red-300 focus:border-red-400 focus:ring-red-100' : 'border-border',
+          invalid ? 'border-brand-soft focus:border-brand/50 focus:ring-brand/10' : 'border-border',
         )}
       />
       <div className="mt-2 flex flex-wrap items-center gap-1.5">

@@ -284,7 +284,7 @@ export default function CarSearchForm({
           <div
             className={clsx(
               'h-full rounded-full transition-all',
-              filledCount === fields.length ? 'bg-green-600' : 'bg-dark',
+              filledCount === fields.length ? 'bg-emerald-600' : 'bg-dark',
             )}
             style={{ width: `${(filledCount / fields.length) * 100}%` }}
           />
@@ -332,9 +332,6 @@ export default function CarSearchForm({
           <GitCompareArrows className="h-4 w-4" />
           Рассчитать сравнение
         </button>
-        <p className="text-sm leading-6 text-muted">
-          Расчёт учитывает выбранный год и модификацию.
-        </p>
       </div>
     </form>
   )

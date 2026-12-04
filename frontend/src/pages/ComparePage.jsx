@@ -11,7 +11,6 @@ import {
   XCircle,
   Info,
 } from 'lucide-react'
-import clsx from 'clsx'
 import CarSearchForm from '../components/CarSearchForm'
 import SearchableSelect from '../components/SearchableSelect'
 import AuctionCard from '../components/AuctionCard'
@@ -22,6 +21,7 @@ import DromSearchPanel from '../components/DromSearchPanel'
 import AuctionSampleInfo from '../components/AuctionSampleInfo'
 import DromSearchButton from '../components/DromSearchButton'
 import DromLink from '../components/DromLink'
+import ModeSwitch from '../components/ModeSwitch'
 import { buildDromSearchLinks, orderSearchLabel } from '../utils/dromLinks'
 import { getComparisonConclusion, getDomesticPrice } from '../utils/comparison'
 import {
@@ -87,6 +87,8 @@ export default function ComparePage() {
   const priceId = useId()
   const priceHelpId = useId()
   const [draft, setDraft] = useState(() => readDraft(searchParams))
+  const [mode, setMode] = useState('simple')
+  const isPro = mode === 'pro'
   const [formVersion, setFormVersion] = useState(0)
   const [dirty, setDirty] = useState(false)
   const [budgetError, setBudgetError] = useState('')
@@ -264,7 +266,6 @@ export default function ComparePage() {
         : importPrice < domesticPrice
           ? 'text-green-600'
           : 'text-dark'
-
   return (
     <div id="top">
       {/* ─── Hero + форма ───────────────────────────────── */}
@@ -291,60 +292,65 @@ export default function ComparePage() {
 
       {/* ─── Форма поиска ───────────────────────────────── */}
       <div id="search-form" className="max-w-7xl mx-auto px-4 -mt-12 relative z-10 scroll-mt-20">
-        <div className="bg-white rounded-2xl border border-border shadow-2xl shadow-black/10 p-5 md:p-6">
-          <h2 className="font-bold text-dark mb-4">Выберите автомобиль</h2>
-          <CarSearchForm
-            key={formVersion}
-            initialSelection={draft}
-            disabled={loading}
-            onDraftChange={(field, value) =>
-              updateDraft(field === 'regionId' ? { regionId: value } : { price: '' })
-            }
-            onSubmit={applySelection}
-          >
-            <div className="space-y-4 border-t border-border pt-4">
-              <BudgetFields values={draft} disabled={loading} error={budgetError} onChange={updateDraft} />
+        <div className="bg-white rounded-2xl border border-border shadow-2xl shadow-black/10 overflow-hidden">
+          <ModeSwitch mode={mode} onChange={setMode} />
+          <div className="p-5 md:p-6">
+            <h2 className="font-bold text-dark mb-4">Выберите автомобиль</h2>
+            <CarSearchForm
+              key={formVersion}
+              initialSelection={draft}
+              disabled={loading}
+              onDraftChange={(field, value) =>
+                updateDraft(field === 'regionId' ? { regionId: value } : { price: '' })
+              }
+              onSubmit={applySelection}
+            >
               <div className="border-t border-border pt-4">
                 <div className="rounded-xl bg-surface p-4 sm:p-5">
                   <h3 className="mb-3 text-sm font-semibold text-muted">
                     Дополнительно — можно пропустить
                   </h3>
-                  <div className="grid items-start gap-3 sm:grid-cols-2">
-                    <SearchableSelect
-                      label="Цель импорта"
-                      value={draft.importPurpose}
-                      options={IMPORT_PURPOSES}
-                      onChange={(importPurpose) => updateDraft({ importPurpose })}
-                      disabled={loading}
-                    />
-                    <div className="block min-w-0">
-                      <label
-                        htmlFor={priceId}
-                        className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted"
-                      >
-                        Цена лота, ¥
-                      </label>
-                      <input
-                        id={priceId}
-                        type="number"
-                        min="1"
-                        step="1"
-                        value={draft.price}
-                        disabled={loading}
-                        aria-describedby={priceHelpId}
-                        onChange={(event) => updateDraft({ price: event.target.value })}
-                        placeholder="Не указана"
-                        className="block w-full rounded-xl border border-border bg-white px-3.5 py-3 text-sm text-dark outline-none transition placeholder:text-muted/80 hover:border-brand/35 focus:border-brand focus:ring-4 focus:ring-brand/10 disabled:cursor-not-allowed disabled:bg-surface disabled:opacity-60"
-                      />
-                      <p id={priceHelpId} className="mt-1.5 text-xs leading-5 text-muted">
-                        Если оставить пустым, возьмём среднюю цену по аукционам
-                      </p>
+                  <div className="space-y-4">
+                    <BudgetFields values={draft} disabled={loading} error={budgetError} onChange={updateDraft} />
+                    <div className="border-t border-border pt-4">
+                      <div className="grid items-start gap-3 sm:grid-cols-2">
+                        <SearchableSelect
+                          label="Цель импорта"
+                          value={draft.importPurpose}
+                          options={IMPORT_PURPOSES}
+                          onChange={(importPurpose) => updateDraft({ importPurpose })}
+                          disabled={loading}
+                        />
+                        <div className="block min-w-0">
+                          <label
+                            htmlFor={priceId}
+                            className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted"
+                          >
+                            Цена лота, ¥
+                          </label>
+                          <input
+                            id={priceId}
+                            type="number"
+                            min="1"
+                            step="1"
+                            value={draft.price}
+                            disabled={loading}
+                            aria-describedby={priceHelpId}
+                            onChange={(event) => updateDraft({ price: event.target.value })}
+                            placeholder="Не указана"
+                            className="block w-full rounded-xl border border-border bg-white px-3.5 py-3 text-sm text-dark outline-none transition placeholder:text-muted/80 hover:border-brand/35 focus:border-brand focus:ring-4 focus:ring-brand/10 disabled:cursor-not-allowed disabled:bg-surface disabled:opacity-60"
+                          />
+                          <p id={priceHelpId} className="mt-1.5 text-xs leading-5 text-muted">
+                            Если оставить пустым, возьмём среднюю цену по аукционам
+                          </p>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
-            </div>
-          </CarSearchForm>
+            </CarSearchForm>
+          </div>
         </div>
       </div>
 
@@ -379,6 +385,233 @@ export default function ComparePage() {
               auctionsUrl={auctions?.url}
               domesticHref={searchLinks.domestic}
             />
+            {degraded && <DegradedBanner />}
+
+            {/* Оценка цены */}
+            {(chart ||
+              importTotal ||
+              availability?.price_change_chart ||
+              availability?.japan_import_response) && (
+              <Section
+                id="assessment"
+                icon={TrendingUp}
+                title="Оценка стоимости"
+              >
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="bg-white border border-border rounded-2xl p-6">
+                    <div className="mb-3 flex min-h-4 items-center text-xs font-semibold uppercase tracking-wider text-muted">
+                      {domestic.source === 'listing_average'
+                        ? 'Средняя цена похожих объявлений в РФ'
+                        : 'Цена в России'}
+                    </div>
+                    <div className="flex items-center gap-2 text-3xl font-extrabold tracking-tight tabular-nums sm:text-4xl">
+                      <span className={domesticPriceTone}>
+                        {hasDomesticPrice
+                          ? `${formatNumber(domesticPrice)} ₽`
+                          : 'Нет данных'}
+                      </span>
+                      {hasComparablePrices && domesticPrice > importPrice && (
+                        <ArrowUp
+                          className="w-6 h-6 text-brand-dark shrink-0"
+                          aria-label="Цена выше"
+                        />
+                      )}
+                      {hasComparablePrices && domesticPrice < importPrice && (
+                        <ArrowDown
+                          className="w-6 h-6 text-emerald-700 shrink-0"
+                          aria-label="Цена ниже"
+                        />
+                      )}
+                    </div>
+                    {!hasDomesticPrice && (
+                      <p className="text-sm font-semibold text-brand-dark mt-3">
+                        {chart?.unavailable_reason === 'insufficient_data'
+                          ? 'У Drom недостаточно статистики для оценки этой модификации.'
+                          : 'Не удалось получить российскую оценку для выбранного автомобиля.'}
+                      </p>
+                    )}
+                    {hasDomesticPrice && (
+                      <p className="mt-3 text-sm leading-6 text-muted">
+                        {domestic.source === 'listing_average'
+                          ? `Средняя по ${domestic.sampleCount} похожим объявлениям на Дроме.`
+                          : 'Оценка Дрома для выбранного региона.'}
+                      </p>
+                    )}
+                    <BudgetStatus status={budgetStatus?.russia} />
+                  </div>
+
+                  <div className="bg-white border border-border rounded-2xl p-6">
+                    <div className="mb-3 flex min-h-4 items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted">
+                      <Ship className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
+                      Привоз до Владивостока
+                    </div>
+                    <div className="flex items-center gap-2 text-3xl font-extrabold tracking-tight tabular-nums sm:text-4xl">
+                      <span className={importPriceTone}>
+                        {hasImportPrice
+                          ? formatMoney(importTotal)
+                          : 'Нет данных'}
+                      </span>
+                      {hasComparablePrices && importPrice > domesticPrice && (
+                        <ArrowUp
+                          className="w-6 h-6 text-brand-dark shrink-0"
+                          aria-label="Цена выше"
+                        />
+                      )}
+                      {hasComparablePrices && importPrice < domesticPrice && (
+                        <ArrowDown
+                          className="w-6 h-6 text-emerald-700 shrink-0"
+                          aria-label="Цена ниже"
+                        />
+                      )}
+                    </div>
+                    {!hasImportPrice && (
+                      <p className="text-sm font-semibold text-brand-dark mt-3">
+                        Недостаточно данных для оценки привоза. Можно указать
+                        цену конкретного лота.
+                      </p>
+                    )}
+                    {hasImportPrice && (
+                      <p className="mt-3 text-sm leading-6 text-muted">С доставкой и оформлением</p>
+                    )}
+                    <BudgetStatus status={budgetStatus?.japan} />
+                  </div>
+                </div>
+                {budgetStatus?.kind === 'neither' ? (
+                  <BudgetAlternatives
+                    key={[result.key, result.budget.min, result.budget.max].join(':')}
+                    budget={result.budget} selection={selection}
+                    disabled={dirty || loading} onSelect={chooseAlternative}
+                  />
+                ) : (
+                  budgetStatus && <BudgetSummary budget={result.budget} kind={budgetStatus.kind} />
+                )}
+                <DromSearchPanel
+                  links={searchLinks} carTitle={carTitle} conclusion={conclusion.kind}
+                  preferAlternatives={budgetStatus?.kind === 'neither'}
+                />
+              </Section>
+            )}
+
+
+            {isPro && (
+              <>
+                {/* Импорт из Японии */}
+                <Section
+                  id="import"
+                  icon={Ship}
+                  title="Импорт из Японии"
+                  subtitle="Доставка, пошлины, утильсбор, НДС и курс ЦБ"
+                >
+                  {shownReport.japan_import_response ? (
+                    <ImportSection data={shownReport.japan_import_response} />
+                  ) : (
+                    <div className="bg-white border border-border rounded-2xl p-6 flex items-start gap-3">
+                      <Info className="w-5 h-5 text-brand shrink-0 mt-0.5" />
+                      <div className="text-sm text-muted">
+                        <p className="font-semibold text-dark mb-1">
+                          Расчёт импорта недоступен
+                        </p>
+                        <p>
+                          {shownReport.source_errors?.includes('japan_import_response')
+                            ? 'Калькулятор Дрома временно недоступен. Остальные данные отчёта показаны ниже.'
+                            : 'Не хватает данных для калькулятора. Укажите цену лота в йенах или выберите другую модификацию.'}
+                        </p>
+                        {availability?.japan_import_response?.missing_fields
+                          ?.length > 0 && (
+                          <p className="mt-2 text-xs">
+                            Не хватает полей:{' '}
+                            <span className="font-mono">
+                              {availability.japan_import_response.missing_fields.join(
+                                ', ',
+                              )}
+                            </span>
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </Section>
+
+                {/* Аукционы */}
+                <Section
+                  id="auctions"
+                  icon={Gavel}
+                  title="Аукционы Японии"
+                  subtitle={
+                    auctions?.avg_price_jpy > 0
+                      ? `Средняя цена по выборке: ¥${formatNumber(auctions.avg_price_jpy) || '—'}`
+                      : 'Лоты с японских аукционов'
+                  }
+                >
+                  <div className="mb-4 flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4">
+                    <DromSearchButton testId="auction-order-search" href={searchLinks.underOrder}>
+                      {orderSearchLabel(searchLinks, carTitle)}
+                    </DromSearchButton>
+                    {auctions?.url && (
+                      <DromLink
+                        href={auctions.url}
+                        placement="auction_statistics"
+                        className="rounded px-1 py-2 text-sm font-semibold leading-5 text-muted underline decoration-border underline-offset-4 hover:text-brand-dark focus-visible:outline-2 focus-visible:outline-brand"
+                      >
+                        Статистика лотов на Дроме
+                      </DromLink>
+                    )}
+                  </div>
+                  <ListingResults key={result.key} label="лоты" count={auctionListings.length}>
+                    <AuctionSampleInfo auctions={auctions} />
+                    {auctionListings.length ? (
+                      <div className="vehicle-card-grid">
+                        {auctionListings.map((car, index) => (
+                          <AuctionCard key={`${car.url}-${index}`} car={car} />
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="bg-white border border-border rounded-2xl p-6 text-sm text-muted">
+                        По этому запросу лоты не найдены. Попробуйте изменить год или
+                        модификацию — фильтры аукциона строятся автоматически.
+                      </div>
+                    )}
+                  </ListingResults>
+                </Section>
+
+                {/* Похожие авто */}
+                <Section
+                  id="similar"
+                  icon={Images}
+                  title="Объявления в России"
+                  subtitle="Предложения российского рынка для сравнения с ценой привоза"
+                  action={
+                    <div className="flex w-full flex-col sm:w-auto">
+                      <DromSearchButton
+                        testId="russia-listings-search"
+                        href={searchLinks.domestic}
+                      >
+                        Смотреть объявления в России
+                      </DromSearchButton>
+                    </div>
+                  }
+                >
+                  <ListingResults key={result.key} label="объявления" count={domesticListings.length}>
+                    {domesticListings.length ? (
+                      <div className="vehicle-card-grid">
+                        {domesticListings.map((bull, index) => (
+                          <SimilarCarCard
+                            key={`${bull.url}-${index}`}
+                            bull={bull}
+                            title={[selection.firmTitle, selection.modelTitle].filter(Boolean).join(' ')}
+                          />
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="bg-white border border-border rounded-2xl p-6 text-sm text-muted">
+                        Похожих объявлений в России сейчас нет.
+                      </div>
+                    )}
+                  </ListingResults>
+                </Section>
+              </>
+            )}
+
             {/* Шапка отчёта */}
             <div className="bg-white border border-border rounded-2xl p-5">
               <div className="flex flex-wrap items-start justify-between gap-4">
@@ -426,17 +659,12 @@ export default function ComparePage() {
                   {Object.entries(availability).map(([key, value]) => (
                     <span
                       key={key}
-                      className={clsx(
-                        'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold',
-                        value.available
-                          ? 'bg-emerald-50 text-emerald-700'
-                          : 'bg-brand-light text-brand-dark',
-                      )}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-border bg-white px-2.5 py-1 text-xs font-medium text-muted"
                     >
                       {value.available ? (
-                        <CheckCircle2 className="w-3 h-3" />
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                       ) : (
-                        <XCircle className="w-3 h-3" />
+                        <XCircle className="w-3.5 h-3.5 text-brand" />
                       )}
                       {key === 'price_change_chart' &&
                       domestic.source === 'listing_average'
@@ -452,229 +680,6 @@ export default function ComparePage() {
                 </div>
               )}
             </div>
-
-            {degraded && <DegradedBanner />}
-
-            {/* Оценка цены */}
-            {(chart ||
-              importTotal ||
-              availability?.price_change_chart ||
-              availability?.japan_import_response) && (
-              <Section
-                id="assessment"
-                icon={TrendingUp}
-                title="Оценка стоимости"
-              >
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="bg-white border border-border rounded-2xl p-6">
-                    <div className="mb-3 flex min-h-4 items-center text-xs font-semibold uppercase tracking-wider text-muted">
-                      {domestic.source === 'listing_average'
-                        ? 'Средняя цена похожих объявлений в РФ'
-                        : 'Цена в России'}
-                    </div>
-                    <div className="flex items-center gap-2 text-3xl font-extrabold tracking-tight tabular-nums sm:text-4xl">
-                      <span className={domesticPriceTone}>
-                        {hasDomesticPrice
-                          ? `${formatNumber(domesticPrice)} ₽`
-                          : 'Нет данных'}
-                      </span>
-                      {hasComparablePrices && domesticPrice > importPrice && (
-                        <ArrowUp
-                          className="w-6 h-6 text-brand shrink-0"
-                          aria-label="Цена выше"
-                        />
-                      )}
-                      {hasComparablePrices && domesticPrice < importPrice && (
-                        <ArrowDown
-                          className="w-6 h-6 text-green-600 shrink-0"
-                          aria-label="Цена ниже"
-                        />
-                      )}
-                    </div>
-                    {!hasDomesticPrice && (
-                      <p className="text-sm font-semibold text-red-600 mt-3">
-                        {chart?.unavailable_reason === 'insufficient_data'
-                          ? 'У Drom недостаточно статистики для оценки этой модификации.'
-                          : 'Не удалось получить российскую оценку для выбранного автомобиля.'}
-                      </p>
-                    )}
-                    {hasDomesticPrice && (
-                      <p className="mt-3 text-sm leading-6 text-muted">
-                        {domestic.source === 'listing_average'
-                          ? `Средняя по ${domestic.sampleCount} похожим объявлениям на Дроме.`
-                          : 'Оценка Дрома для выбранного региона.'}
-                      </p>
-                    )}
-                    <BudgetStatus status={budgetStatus?.russia} />
-                  </div>
-
-                  <div className="bg-white border border-border rounded-2xl p-6">
-                    <div className="mb-3 flex min-h-4 items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted">
-                      <Ship className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
-                      Привоз до Владивостока
-                    </div>
-                    <div className="flex items-center gap-2 text-3xl font-extrabold tracking-tight tabular-nums sm:text-4xl">
-                      <span className={importPriceTone}>
-                        {hasImportPrice
-                          ? formatMoney(importTotal)
-                          : 'Нет данных'}
-                      </span>
-                      {hasComparablePrices && importPrice > domesticPrice && (
-                        <ArrowUp
-                          className="w-6 h-6 text-brand shrink-0"
-                          aria-label="Цена выше"
-                        />
-                      )}
-                      {hasComparablePrices && importPrice < domesticPrice && (
-                        <ArrowDown
-                          className="w-6 h-6 text-green-600 shrink-0"
-                          aria-label="Цена ниже"
-                        />
-                      )}
-                    </div>
-                    {!hasImportPrice && (
-                      <p className="text-sm font-semibold text-red-600 mt-3">
-                        Недостаточно данных для оценки привоза. Можно указать
-                        цену конкретного лота.
-                      </p>
-                    )}
-                    {hasImportPrice && (
-                      <p className="mt-3 text-sm leading-6 text-muted">С доставкой и оформлением</p>
-                    )}
-                    <BudgetStatus status={budgetStatus?.japan} />
-                  </div>
-                </div>
-                {budgetStatus?.kind === 'neither' ? (
-                  <BudgetAlternatives
-                    key={[result.key, result.budget.min, result.budget.max].join(':')}
-                    budget={result.budget} selection={selection}
-                    disabled={dirty || loading} onSelect={chooseAlternative}
-                  />
-                ) : (
-                  budgetStatus && <BudgetSummary budget={result.budget} kind={budgetStatus.kind} />
-                )}
-                <DromSearchPanel
-                  links={searchLinks} carTitle={carTitle} conclusion={conclusion.kind}
-                  preferAlternatives={budgetStatus?.kind === 'neither'}
-                />
-              </Section>
-            )}
-
-
-            {/* Импорт из Японии */}
-            <Section
-              id="import"
-              icon={Ship}
-              title="Импорт из Японии"
-              subtitle="Доставка, пошлины, утильсбор, НДС и курс ЦБ"
-            >
-              {shownReport.japan_import_response ? (
-                <ImportSection data={shownReport.japan_import_response} />
-              ) : (
-                <div className="bg-white border border-border rounded-2xl p-6 flex items-start gap-3">
-                  <Info className="w-5 h-5 text-brand shrink-0 mt-0.5" />
-                  <div className="text-sm text-muted">
-                    <p className="font-semibold text-dark mb-1">
-                      Расчёт импорта недоступен
-                    </p>
-                    <p>
-                      {shownReport.source_errors?.includes('japan_import_response')
-                        ? 'Калькулятор Дрома временно недоступен. Остальные данные отчёта показаны ниже.'
-                        : 'Не хватает данных для калькулятора. Укажите цену лота в йенах или выберите другую модификацию.'}
-                    </p>
-                    {availability?.japan_import_response?.missing_fields
-                      ?.length > 0 && (
-                      <p className="mt-2 text-xs">
-                        Не хватает полей:{' '}
-                        <span className="font-mono">
-                          {availability.japan_import_response.missing_fields.join(
-                            ', ',
-                          )}
-                        </span>
-                      </p>
-                    )}
-                  </div>
-                </div>
-              )}
-            </Section>
-
-            {/* Аукционы */}
-            <Section
-              id="auctions"
-              icon={Gavel}
-              title="Аукционы Японии"
-              subtitle={
-                auctions?.avg_price_jpy > 0
-                  ? `Средняя цена по выборке: ¥${formatNumber(auctions.avg_price_jpy) || '—'}`
-                  : 'Лоты с японских аукционов'
-              }
-            >
-              <div className="mb-4 flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4">
-                <DromSearchButton testId="auction-order-search" href={searchLinks.underOrder}>
-                  {orderSearchLabel(searchLinks, carTitle)}
-                </DromSearchButton>
-                {auctions?.url && (
-                  <DromLink
-                    href={auctions.url}
-                    placement="auction_statistics"
-                    className="rounded px-1 py-2 text-sm font-semibold leading-5 text-muted underline decoration-border underline-offset-4 hover:text-brand-dark focus-visible:outline-2 focus-visible:outline-brand"
-                  >
-                    Статистика лотов на Дроме
-                  </DromLink>
-                )}
-              </div>
-              <ListingResults key={result.key} label="лоты" count={auctionListings.length}>
-                <AuctionSampleInfo auctions={auctions} />
-                {auctionListings.length ? (
-                  <div className="vehicle-card-grid">
-                    {auctionListings.map((car, index) => (
-                      <AuctionCard key={`${car.url}-${index}`} car={car} />
-                    ))}
-                  </div>
-                ) : (
-                  <div className="bg-white border border-border rounded-2xl p-6 text-sm text-muted">
-                    По этому запросу лоты не найдены. Попробуйте изменить год или
-                    модификацию — фильтры аукциона строятся автоматически.
-                  </div>
-                )}
-              </ListingResults>
-            </Section>
-
-            {/* Похожие авто */}
-            <Section
-              id="similar"
-              icon={Images}
-              title="Объявления в России"
-              subtitle="Предложения российского рынка для сравнения с ценой привоза"
-              action={
-                <div className="flex w-full flex-col sm:w-auto">
-                  <DromSearchButton
-                    testId="russia-listings-search"
-                    href={searchLinks.domestic}
-                  >
-                    Смотреть объявления в России
-                  </DromSearchButton>
-                </div>
-              }
-            >
-              <ListingResults key={result.key} label="объявления" count={domesticListings.length}>
-                {domesticListings.length ? (
-                  <div className="vehicle-card-grid">
-                    {domesticListings.map((bull, index) => (
-                      <SimilarCarCard
-                        key={`${bull.url}-${index}`}
-                        bull={bull}
-                        title={[selection.firmTitle, selection.modelTitle].filter(Boolean).join(' ')}
-                      />
-                    ))}
-                  </div>
-                ) : (
-                  <div className="bg-white border border-border rounded-2xl p-6 text-sm text-muted">
-                    Похожих объявлений в России сейчас нет.
-                  </div>
-                )}
-              </ListingResults>
-            </Section>
           </div>
         )}
       </div>
@@ -684,7 +689,7 @@ export default function ComparePage() {
 
 function Chip({ children }) {
   return (
-    <span className="text-[11px] font-semibold bg-surface border border-border text-muted rounded-md px-2 py-1">
+    <span className="rounded-md border border-border bg-surface px-2 py-1 text-xs font-medium text-muted">
       {children}
     </span>
   )
