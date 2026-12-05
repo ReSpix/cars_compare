@@ -36,7 +36,11 @@ const COST_GROUPS = [
   },
 ]
 
-export default function ImportSection({ data }) {
+const IMPORT_COUNTRY_LABELS = {
+  japan: 'Япония',
+}
+
+export default function ImportSection({ data, compact = false, onSwitchToPro }) {
   const [feeExpanded, setFeeExpanded] = useState(false)
   const total = data?.result?.totalPrice
   const details = data?.result?.details || {}
@@ -120,8 +124,8 @@ export default function ImportSection({ data }) {
   return (
     <div className="space-y-4">
       {/* Итог + курс */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2 rounded-2xl bg-gradient-to-br from-brand-dark to-darker p-6 text-white">
+      <div className={compact ? 'grid grid-cols-1 gap-4' : 'grid grid-cols-1 lg:grid-cols-3 gap-4'}>
+        <div className={compact ? 'rounded-2xl bg-gradient-to-br from-brand-dark to-darker p-6 text-white' : 'lg:col-span-2 rounded-2xl bg-gradient-to-br from-brand-dark to-darker p-6 text-white'}>
           <div className="flex items-center gap-2 mb-3">
             <Wallet className="w-4 h-4 opacity-80" />
             <span className="text-xs uppercase tracking-wider opacity-80 font-semibold">
@@ -141,7 +145,12 @@ export default function ImportSection({ data }) {
               </strong>
             </span>
             <span>
-              Направление: <strong>{data.importCountry || 'Япония'}</strong>
+              Направление:{' '}
+              <strong>
+                {IMPORT_COUNTRY_LABELS[data.importCountry?.toLowerCase()] ||
+                  data.importCountry ||
+                  'Япония'}
+              </strong>
             </span>
             <span>
               Цель:{' '}
@@ -152,9 +161,21 @@ export default function ImportSection({ data }) {
               </strong>
             </span>
           </div>
+          {compact && (
+            <p className="mt-4 border-t border-white/20 pt-3 text-xs leading-5 text-white/80">
+              Доступна детализация расходов, переключитесь в режим{' '}
+              <button
+                type="button"
+                onClick={onSwitchToPro}
+                className="font-bold text-white underline decoration-white/70 underline-offset-2 transition hover:text-white/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              >
+                Полный отчет
+              </button>
+            </p>
+          )}
         </div>
 
-        <div className="bg-white border border-border rounded-2xl p-5">
+        {!compact && <div className="bg-white border border-border rounded-2xl p-5">
           <div className="flex items-center gap-2 mb-3">
             <Percent className="w-4 h-4 text-brand-dark" />
             <span className="text-xs uppercase tracking-wider font-semibold text-muted">
@@ -180,11 +201,11 @@ export default function ImportSection({ data }) {
               </div>
             ))}
           </div>
-        </div>
+        </div>}
       </div>
 
       {/* Структура затрат */}
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
+      {!compact && <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
         <div className="lg:col-span-3 bg-white border border-border rounded-2xl overflow-hidden">
           <table className="w-full text-sm">
             <thead className="bg-surface">
@@ -282,10 +303,10 @@ export default function ImportSection({ data }) {
               ))}
           </div>
         </div>
-      </div>
+      </div>}
 
       {/* Параметры запроса к калькулятору */}
-      {data.form && (
+      {!compact && data.form && (
         <div className="bg-white border border-border rounded-2xl p-5">
           <h3 className="text-xs uppercase tracking-wider font-semibold text-muted mb-3">
             Параметры расчёта

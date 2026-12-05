@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import clsx from 'clsx'
 import { budgetChips } from '../utils/budget'
+import GroupedAmountInput from './GroupedAmountInput'
 
 const chipLabel = (amount) => `${amount / 1_000_000} млн ₽`
 
@@ -8,9 +9,6 @@ export default function BudgetFields({ values, onChange, error, disabled }) {
   const invalid = Boolean(error)
   return (
     <fieldset disabled={disabled} className="min-w-0">
-      <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">
-        Бюджет
-      </legend>
       <div className="grid gap-3 sm:grid-cols-2">
         <BudgetInput
           label="Бюджет от, ₽"
@@ -40,14 +38,10 @@ function BudgetInput({ label, value, invalid, onChange }) {
       >
         {label}
       </label>
-      <input
+      <GroupedAmountInput
         id={id}
-        type="number"
-        min="0"
-        step="1"
-        inputMode="numeric"
         value={value}
-        onChange={(event) => onChange(event.target.value)}
+        onChange={onChange}
         placeholder="Не указан"
         aria-invalid={invalid || undefined}
         className={clsx(

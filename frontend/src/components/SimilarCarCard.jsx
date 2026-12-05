@@ -1,8 +1,10 @@
 import { formatNumber } from '../utils/format'
 import VehicleCard from './VehicleCard'
 
-export default function SimilarCarCard({ bull, title }) {
-  const details = [bull.location, bull.mileage == null ? null : `${formatNumber(bull.mileage)} км`].filter(Boolean)
+export default function SimilarCarCard({ bull, title, showDetails = true }) {
+  const details = showDetails
+    ? [bull.location, bull.mileage == null ? null : `${formatNumber(bull.mileage)} км`].filter(Boolean)
+    : []
   return (
     <VehicleCard
       title={title || 'Автомобиль в России'} image={bull.src2x || bull.src}

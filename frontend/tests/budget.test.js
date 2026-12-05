@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {
   budgetChips,
   compareBudget,
+  formatAmountInput,
   normalizeAmountInput,
   normalizeLotPrice,
   parseBudget,
@@ -26,6 +27,13 @@ test('budget inputs take any amount and offer three million-ruble chips', () => 
   ]) {
     assert.ok(parseBudget(min, max).error)
   }
+})
+
+test('amount fields display digit grouping without changing invalid input', () => {
+  assert.equal(formatAmountInput('1000000'), '1 000 000')
+  assert.equal(formatAmountInput('3500000'), '3 500 000')
+  assert.equal(formatAmountInput(''), '')
+  assert.equal(formatAmountInput('1000000.5'), '1000000.5')
 })
 
 test('URL budget and lot price are normalized before they reach the form or API', () => {

@@ -59,12 +59,12 @@ export default function ComparisonConclusion({
           )}>
             <Icon className="h-4 w-4" aria-hidden="true" />
           </span>
-          Итог сравнения
+          Итог сравнения - все цифры приблизительные и не являются гарантированными
         </p>
         <h2 className="text-xl font-bold leading-snug text-dark md:text-2xl">{result.title}</h2>
         {result.difference != null && (
           <p className="mt-3 text-base font-semibold leading-7 text-dark">
-            {comparable ? 'Выгода по расчёту: ' : 'Разница: '}
+            {comparable ? 'Выгода: ' : 'Разница: '}
             <span className="whitespace-nowrap text-xl font-extrabold">
               {formatNumber(result.difference)} ₽
             </span>

@@ -1,8 +1,8 @@
 import clsx from 'clsx'
 
 const MODES = [
-  { value: 'simple', label: 'Простой режим' },
-  { value: 'pro', label: 'PRO режим' },
+  { value: 'simple', label: 'Простой отчет' },
+  { value: 'pro', label: 'Полный отчет' },
 ]
 
 export default function ModeSwitch({ mode, onChange }) {

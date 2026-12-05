@@ -114,7 +114,7 @@ export function getComparisonConclusion(report, selection) {
   return domestic > imported
     ? {
         kind: 'japan',
-        title: 'Привезти из Японии дешевле по расчёту',
+        title: 'Привезти из Японии дешевле',
         difference,
         percent,
         description:
@@ -123,7 +123,7 @@ export function getComparisonConclusion(report, selection) {
       }
     : {
         kind: 'russia',
-        title: 'Купить в России дешевле по расчёту',
+        title: 'Купить в России дешевле',
         difference,
         percent,
         description:

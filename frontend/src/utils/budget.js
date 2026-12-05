@@ -1,5 +1,10 @@
 export const budgetChips = [1_000_000, 2_000_000, 3_000_000]
 
+export function formatAmountInput(value) {
+  const text = String(value ?? '')
+  return /^\d+$/.test(text) ? text.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : text
+}
+
 function parseAmount(value) {
   const digits = String(value ?? '').replace(/\s/g, '')
   if (!digits) return null
