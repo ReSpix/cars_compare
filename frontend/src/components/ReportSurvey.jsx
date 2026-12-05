@@ -14,6 +14,7 @@ const INITIAL_STATE = {
 export default function ReportSurvey({ report }) {
   const [survey, setSurvey] = useState(INITIAL_STATE)
   const visibilityTimer = useRef(null)
+  const closeButtonTimer = useRef(null)
   const fadeTimer = useRef(null)
   const hideTimer = useRef(null)
   const positiveDeadline = useRef(null)
@@ -26,10 +27,18 @@ export default function ReportSurvey({ report }) {
     positivePending.current = false
     visibilityTimer.current = window.setTimeout(() => {
       setSurvey({ ...INITIAL_STATE, report, visible: true })
+      closeButtonTimer.current = window.setTimeout(() => {
+        setSurvey((current) => (
+          current.report === report && current.visible
+            ? { ...current, closeVisible: true }
+            : current
+        ))
+      }, 1_000)
     }, 30_000)
 
     return () => {
       window.clearTimeout(visibilityTimer.current)
+      window.clearTimeout(closeButtonTimer.current)
       window.clearTimeout(fadeTimer.current)
       window.clearTimeout(hideTimer.current)
     }
@@ -131,7 +140,7 @@ export default function ReportSurvey({ report }) {
       {survey.stage === 'question' && (
         <>
           <p className="font-semibold text-dark">Была ли информация вам полезна?</p>
-          <div className="mt-4 flex gap-2">
+          <div className="mt-4 flex items-center gap-2">
             <button
               type="button"
               onClick={submitPositive}
@@ -146,6 +155,15 @@ export default function ReportSurvey({ report }) {
             >
               Нет
             </button>
+            {survey.closeVisible && (
+              <button
+                type="button"
+                onClick={closeSurvey}
+                className="ml-1 text-sm font-medium text-muted underline underline-offset-2 transition hover:text-dark"
+              >
+                Закрыть
+              </button>
+            )}
           </div>
         </>
       )}
@@ -171,13 +189,15 @@ export default function ReportSurvey({ report }) {
             >
               Отправить
             </button>
-            <button
-              type="button"
-              onClick={closeSurvey}
-              className="rounded-lg border border-border px-4 py-2 text-sm font-semibold text-dark transition hover:bg-surface"
-            >
-              Закрыть
-            </button>
+            {survey.closeVisible && (
+              <button
+                type="button"
+                onClick={closeSurvey}
+                className="rounded-lg border border-border px-4 py-2 text-sm font-semibold text-dark transition hover:bg-surface"
+              >
+                Закрыть
+              </button>
+            )}
           </div>
         </form>
       )}
