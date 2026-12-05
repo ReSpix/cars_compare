@@ -63,3 +63,14 @@ button:not(:disabled),
 .animate-rise {
   animation: rise 0.35s ease-out both;
 }
+
+@keyframes survey-fade-out {
+  to {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.survey-fade-out {
+  animation: survey-fade-out 2s ease-out forwards;
+}

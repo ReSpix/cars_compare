@@ -1,5 +1,5 @@
 from datetime import UTC, datetime
-from typing import Annotated
+from typing import Annotated, Any
 
 import aiosqlite
 from fastapi import APIRouter, Body, Request, status
@@ -19,3 +19,15 @@ async def create_log(
     ) as cursor:
         await database.commit()
         return {"id": cursor.lastrowid}
+
+@router.get("/log-show", status_code=status.HTTP_200_OK)
+async def get_logs(request: Request, password: str | None = None) -> list[dict[str, Any]]:
+    if password != request.app.state.log_password:
+        return []
+
+    database: aiosqlite.Connection = request.app.state.database
+    async with database.execute("SELECT * FROM logs ORDER BY created_at DESC") as cursor:
+        rows = await cursor.fetchall()
+        return [
+            {"id": row[0], "message": row[1], "created_at": row[2]} for row in rows
+        ]

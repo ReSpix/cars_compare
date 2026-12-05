@@ -43,6 +43,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
         app.state.budget_photos = BudgetPhotoCache(data_directory / "budget-photos")
         app.state.drom_alternatives = DromAlternatives(app.state.budget_photos)
         app.state.comparison_retry_at = 0.0
+        app.state.log_password = os.getenv("LOG_PASSWORD", "q123456")
         try:
             yield
         finally:

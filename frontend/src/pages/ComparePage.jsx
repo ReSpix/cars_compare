@@ -43,6 +43,7 @@ import BudgetFields from '../components/BudgetFields'
 import GroupedAmountInput from '../components/GroupedAmountInput'
 import { BudgetStatus, BudgetSummary } from '../components/BudgetResult'
 import BudgetAlternatives from '../components/BudgetAlternatives'
+import ReportSurvey from '../components/ReportSurvey'
 import { formatMoney, formatNumber } from '../utils/format'
 import {
   AVAILABILITY_LABELS,
@@ -706,6 +707,7 @@ export default function ComparePage() {
           </div>
         )}
       </div>
+      <ReportSurvey report={shownReport} />
     </div>
   )
 }
