@@ -222,11 +222,38 @@ export default function CarSearchForm({
       blocked: !generationId,
     },
   ]
+  let parentsValid = true
+  const fieldStates = fields.map((field) => {
+    const confirmed = field.options.some(
+      (option) => String(option.value) === String(activeSelection[field.key]),
+    )
+    const filled = parentsValid && confirmed
+    const available =
+      parentsValid &&
+      !filled &&
+      !field.blocked &&
+      !disabled &&
+      !field.catalog?.loading &&
+      !field.catalog?.error &&
+      field.options.length > 0
+    parentsValid = filled
+    return { ...field, filled, available }
+  })
   const isReady =
     !catalogs.some((catalog) => catalog.loading || catalog.error) &&
-    fields.every(({ key, options }) =>
-      options.some((option) => String(option.value) === activeSelection[key]),
-    )
+    fieldStates.every((field) => field.filled)
+  const filledCount = fieldStates.filter((field) => field.filled).length
+  const firstEmpty = fieldStates.findIndex((field) => !field.filled)
+  const nextBlocked =
+    firstEmpty >= 0 &&
+    fieldStates[firstEmpty]?.available &&
+    fieldStates[firstEmpty + 1]?.blocked
+      ? firstEmpty + 1
+      : -1
+  const blockedHint =
+    nextBlocked >= 0
+      ? `Сначала заполните поле «${fieldStates[firstEmpty].label}»`
+      : null
   return (
     <form
       onSubmit={(event) => {
@@ -247,8 +274,24 @@ export default function CarSearchForm({
       }}
       className="space-y-4"
     >
+      <div className="space-y-1.5" role="status" aria-live="polite">
+        <p className="text-sm font-semibold text-dark">
+          {filledCount === fields.length
+            ? 'Всё заполнено'
+            : `Заполнено ${filledCount} из ${fields.length}`}
+        </p>
+        <div className="h-1.5 overflow-hidden rounded-full bg-surface" aria-hidden="true">
+          <div
+            className={clsx(
+              'h-full rounded-full transition-all',
+              filledCount === fields.length ? 'bg-emerald-600' : 'bg-dark',
+            )}
+            style={{ width: `${(filledCount / fields.length) * 100}%` }}
+          />
+        </div>
+      </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {fields.map((field) => (
+        {fieldStates.map((field, index) => (
           <SearchableSelect
             key={field.key}
             label={field.label}
@@ -259,6 +302,14 @@ export default function CarSearchForm({
             loading={field.catalog?.loading}
             error={field.catalog?.error}
             onRetry={field.catalog?.retry}
+            highlight={field.available}
+            note={
+              field.available
+                ? 'Заполните поле'
+                : index === nextBlocked
+                  ? blockedHint
+                  : null
+            }
             placeholder={
               field.placeholder ??
               `Выберите ${field.label.toLocaleLowerCase('ru')}`
@@ -281,9 +332,6 @@ export default function CarSearchForm({
           <GitCompareArrows className="h-4 w-4" />
           Рассчитать сравнение
         </button>
-        <p className="text-sm leading-6 text-muted">
-          Расчёт учитывает выбранный год и модификацию.
-        </p>
       </div>
     </form>
   )

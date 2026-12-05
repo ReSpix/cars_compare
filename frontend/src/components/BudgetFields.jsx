@@ -1,39 +1,67 @@
-import { formatNumber } from '../utils/format'
-import { budgetSuggestions } from '../utils/budget'
-import SearchableSelect from './SearchableSelect'
+import { useId } from 'react'
+import clsx from 'clsx'
+import { budgetChips } from '../utils/budget'
+import GroupedAmountInput from './GroupedAmountInput'
 
-const options = budgetSuggestions.map((amount) => ({
-  value: String(amount),
-  label: `${formatNumber(amount)} ₽`,
-}))
+const chipLabel = (amount) => `${amount / 1_000_000} млн ₽`
 
 export default function BudgetFields({ values, onChange, error, disabled }) {
+  const invalid = Boolean(error)
   return (
-    <fieldset disabled={disabled} className="min-w-0 sm:col-span-2">
-      <legend className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted">Бюджет</legend>
+    <fieldset disabled={disabled} className="min-w-0">
       <div className="grid gap-3 sm:grid-cols-2">
-        <SearchableSelect
-          label="Бюджет от"
+        <BudgetInput
+          label="Бюджет от, ₽"
           value={values.from}
-          options={options}
-          onChange={(from) => onChange({ ...values, from })}
-          placeholder="Бюджет от, ₽"
-          disabled={disabled}
-          freeInput
-          hideLabel
+          invalid={invalid}
+          onChange={(from) => onChange({ from })}
         />
-        <SearchableSelect
-          label="Бюджет до"
+        <BudgetInput
+          label="Бюджет до, ₽"
           value={values.to}
-          options={options}
-          onChange={(to) => onChange({ ...values, to })}
-          placeholder="Бюджет до, ₽"
-          disabled={disabled}
-          freeInput
-          hideLabel
+          invalid={invalid}
+          onChange={(to) => onChange({ to })}
         />
       </div>
-      {error && <p role="alert" className="mt-2 text-sm text-red-700">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-sm text-brand-dark">{error}</p>}
     </fieldset>
+  )
+}
+
+function BudgetInput({ label, value, invalid, onChange }) {
+  const id = useId()
+  return (
+    <div className="min-w-0">
+      <label
+        htmlFor={id}
+        className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted"
+      >
+        {label}
+      </label>
+      <GroupedAmountInput
+        id={id}
+        value={value}
+        onChange={onChange}
+        placeholder="Не указан"
+        aria-invalid={invalid || undefined}
+        className={clsx(
+          'block w-full rounded-xl border bg-white px-3.5 py-3 text-sm text-dark outline-none transition placeholder:text-muted/80 hover:border-brand/35 focus:border-brand focus:ring-4 focus:ring-brand/10 disabled:cursor-not-allowed disabled:bg-surface disabled:opacity-60',
+          invalid ? 'border-brand-soft focus:border-brand/50 focus:ring-brand/10' : 'border-border',
+        )}
+      />
+      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+        {budgetChips.map((amount) => (
+          <button
+            key={amount}
+            type="button"
+            aria-label={`${label}: ${chipLabel(amount)}`}
+            onClick={() => onChange(String(amount))}
+            className="rounded-lg border border-border bg-white px-2.5 py-1 text-xs font-semibold text-muted transition hover:border-brand/40 hover:text-brand-dark focus-visible:outline-2 focus-visible:outline-brand"
+          >
+            {chipLabel(amount)}
+          </button>
+        ))}
+      </div>
+    </div>
   )
 }

@@ -8,6 +8,7 @@ export default function DromSearchButton({
   secondary = false,
   testId,
   placement = testId,
+  className,
 }) {
   if (!href) return null
   return (
@@ -17,6 +18,7 @@ export default function DromSearchButton({
       data-testid={testId}
       className={clsx(
         'inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-4 py-3 text-center text-sm font-semibold leading-5 no-underline transition focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand',
+        className,
         secondary
           ? 'border border-border bg-white text-dark hover:border-brand/40 hover:bg-brand-light'
           : 'bg-brand text-white hover:bg-brand-dark',

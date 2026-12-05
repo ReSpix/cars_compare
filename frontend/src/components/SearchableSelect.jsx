@@ -22,6 +22,8 @@ export default function SearchableSelect({
   onRetry,
   freeInput = false,
   hideLabel = false,
+  highlight = false,
+  note,
 }) {
   const id = useId()
   const [query, setQuery] = useState('')
@@ -53,7 +55,11 @@ export default function SearchableSelect({
         <div
           className={clsx(
             'relative rounded-xl border bg-white transition focus-within:border-brand focus-within:ring-4 focus-within:ring-brand/10',
-            error ? 'border-red-300' : 'border-border hover:border-brand/35',
+            error
+              ? 'border-brand-soft'
+              : highlight
+                ? 'border-dark/20 bg-surface/60'
+                : 'border-border hover:border-brand/35',
             (disabled || loading) && 'bg-surface opacity-60',
           )}
         >
@@ -106,9 +112,14 @@ export default function SearchableSelect({
           )}
         </ComboboxOptions>
       </Combobox>
+      {note && (
+        <p className="mt-1.5 text-xs leading-5 text-muted">
+          {note}
+        </p>
+      )}
       {error && (
         <div
-          className="mt-1.5 flex items-center gap-2 text-xs text-red-700"
+          className="mt-1.5 flex items-center gap-2 text-xs text-brand-dark"
           role="alert"
         >
           Не удалось загрузить список

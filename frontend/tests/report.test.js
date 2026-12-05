@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { buildDromSearchLinks } from '../src/utils/dromLinks.js'
+import { buildDromSearchLinks, tagDromUrl } from '../src/utils/dromLinks.js'
 import {
   getComparisonConclusion,
   getDomesticPrice,
@@ -81,6 +81,27 @@ test('conclusions distinguish Japan, Russia, close prices, and unavailable/non-R
   const foreign = report()
   foreign.japan_import_response.result.totalPrice.currency = 'JPY'
   assert.equal(getComparisonConclusion(foreign, selection).kind, 'incomplete')
+})
+
+test('verdict difference matches the cheaper side and Drom links keep their filters and tags', () => {
+  const japan = getComparisonConclusion(report(2_000_000, 1_500_000), selection)
+  assert.equal(japan.kind, 'japan')
+  assert.equal(japan.difference, 500_000)
+  const russia = getComparisonConclusion(report(2_000_000, 2_500_000), selection)
+  assert.equal(russia.kind, 'russia')
+  assert.equal(russia.difference, 500_000)
+  const close = getComparisonConclusion(report(2_000_000, 1_900_000), selection)
+  assert.equal(close.kind, 'close')
+  assert.equal(close.difference, 100_000)
+  assert.equal(getComparisonConclusion(report(2_000_000, null), selection).difference, undefined)
+  const auction = new URL(tagDromUrl('https://www.drom.ru/world/japan/', 'auction_statistics'))
+  assert.equal(auction.pathname, '/world/japan/')
+  assert.equal(auction.searchParams.get('utm_content'), 'auction_statistics')
+  const links = buildDromSearchLinks('https://auto.drom.ru/toyota/rav4/', '2020')
+  const domestic = new URL(tagDromUrl(links.domestic, 'domestic-search'))
+  assert.equal(domestic.searchParams.get('whereabouts[]'), '0')
+  assert.equal(domestic.searchParams.get('minyear'), '2020')
+  assert.equal(domestic.searchParams.get('utm_content'), 'domestic-search')
 })
 
 test('restriction warnings take priority over a cheap estimate or missing price', () => {

@@ -31,8 +31,8 @@ export default function VehicleCard({
       <VehiclePhoto key={image} src={image} title={title} />
       <div className="flex flex-1 flex-col px-4 py-3">
         <p className="text-xs font-medium text-muted">{source}</p>
-        <h3 className="mt-1 text-sm font-semibold leading-snug text-dark">{title}</h3>
-        <p className="mt-1.5 text-base font-extrabold leading-snug text-dark">{price}</p>
+        <h3 className="mt-1 text-base font-semibold leading-snug text-dark">{title}</h3>
+        <p className="mt-1.5 text-lg font-bold leading-snug text-dark tabular-nums">{price}</p>
         {details.length > 0 && (
           <ul className="mt-2 flex flex-wrap gap-1.5">
             {details.map((detail) => (
@@ -51,7 +51,7 @@ export default function VehicleCard({
           className="flex flex-1 flex-col no-underline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand"
         >
           {body}
-          <span className="flex items-center justify-between gap-2 border-t border-border px-4 py-2.5 text-xs font-semibold text-brand-dark transition group-hover:bg-brand-light">
+          <span className="flex items-center justify-between gap-2 border-t border-border px-4 py-2.5 text-xs font-semibold text-muted transition group-hover:bg-surface group-hover:text-brand-dark">
             {linkLabel}<ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           </span>
         </DromLink>

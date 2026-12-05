@@ -1,16 +1,67 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { budgetSuggestions, compareBudget, parseBudget } from '../src/utils/budget.js'
+import {
+  budgetChips,
+  compareBudget,
+  formatAmountInput,
+  normalizeAmountInput,
+  normalizeLotPrice,
+  parseBudget,
+} from '../src/utils/budget.js'
 import { tagDromUrl } from '../src/utils/dromLinks.js'
 
-test('both budget fields have all 35 suggestions and accept custom amounts', () => {
-  assert.deepEqual(budgetSuggestions, Array.from({ length: 35 }, (_, i) => 300000 + i * 50000))
+test('budget inputs take any amount and offer three million-ruble chips', () => {
+  assert.deepEqual(budgetChips, [1000000, 2000000, 3000000])
+  assert.deepEqual(parseBudget('2700000', '3500000').budget, { min: 2700000, max: 3500000 })
+  assert.deepEqual(parseBudget('2 700 000', '3 500 000').budget, { min: 2700000, max: 3500000 })
   assert.deepEqual(parseBudget('450\u202f000', '3 830 000').budget, { min: 450000, max: 3830000 })
   assert.deepEqual(parseBudget('', '300000').budget, { min: 0, max: 300000 })
   assert.deepEqual(parseBudget('', ''), { budget: null })
-  for (const [min, max] of [['500000', ''], ['500000', '300000'], ['', 'abc'], ['', '0']]) {
+  for (const [min, max] of [
+    ['500000', ''],
+    ['500000', '300000'],
+    ['', 'abc'],
+    ['', '0'],
+    ['1000000.5', '2000000'],
+    ['1000000', '1500000.5'],
+  ]) {
     assert.ok(parseBudget(min, max).error)
   }
+})
+
+test('amount fields display digit grouping without changing invalid input', () => {
+  assert.equal(formatAmountInput('1000000'), '1 000 000')
+  assert.equal(formatAmountInput('3500000'), '3 500 000')
+  assert.equal(formatAmountInput(''), '')
+  assert.equal(formatAmountInput('1000000.5'), '1000000.5')
+})
+
+test('URL budget and lot price are normalized before they reach the form or API', () => {
+  assert.equal(normalizeAmountInput('3 500 000'), '3500000')
+  assert.equal(normalizeAmountInput(' 2 700 000 '), '2700000')
+  assert.equal(normalizeAmountInput('3\u00a0500\u00a0000'), '3500000')
+  assert.equal(normalizeAmountInput('3\u202f500\u202f000'), '3500000')
+  assert.equal(normalizeAmountInput('0350000'), '350000')
+  assert.equal(normalizeAmountInput('850000.0'), '850000')
+  assert.equal(normalizeAmountInput('8.5e5'), '850000')
+  assert.equal(normalizeAmountInput('8,5'), '')
+  assert.equal(normalizeAmountInput(''), '')
+  assert.equal(normalizeAmountInput('abc'), '')
+  assert.equal(normalizeAmountInput('-100'), '')
+  assert.equal(normalizeAmountInput('0'), '')
+  assert.equal(normalizeLotPrice('850000'), '850000')
+  assert.equal(normalizeLotPrice(' 850 000 '), '850000')
+  assert.equal(normalizeLotPrice('850\u00a0000'), '850000')
+  assert.equal(normalizeLotPrice('850000.0'), '850000')
+  assert.equal(normalizeLotPrice('8.5e5'), '850000')
+  assert.equal(normalizeLotPrice('8,5'), '')
+  assert.equal(normalizeLotPrice('abc'), '')
+  assert.equal(normalizeLotPrice('-500'), '')
+  assert.equal(normalizeLotPrice('0'), '')
+  assert.equal(normalizeLotPrice('Infinity'), '')
+  assert.equal(normalizeLotPrice('NaN'), '')
+  assert.equal(normalizeLotPrice(''), '')
+  assert.equal(normalizeLotPrice('1.5'), '')
 })
 
 test('both prices at or below the maximum fit, including below the minimum', () => {

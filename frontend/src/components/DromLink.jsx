@@ -6,7 +6,7 @@ export default function DromLink({ href, placement, children, ...attributes }) {
   if (!url) return null
   const track = () => trackGoal('drom_outbound', { placement, destination: new URL(url).hostname })
   return (
-    <a {...attributes} href={url} target="_blank" rel="noopener noreferrer"
+    <a {...attributes} href={url} target="_blank" 
       onClick={track} onAuxClick={(event) => { if (event.button === 1) track() }}>
       {children}
     </a>

@@ -1,5 +1,6 @@
-import { Fragment } from 'react'
-import { Wallet, Percent } from 'lucide-react'
+import { Fragment, useId, useState } from 'react'
+import { ChevronDown, CircleHelp, Percent, Wallet } from 'lucide-react'
+import clsx from 'clsx'
 import {
   componentLabel,
   currencySign,
@@ -35,7 +36,12 @@ const COST_GROUPS = [
   },
 ]
 
-export default function ImportSection({ data }) {
+const IMPORT_COUNTRY_LABELS = {
+  japan: 'Япония',
+}
+
+export default function ImportSection({ data, compact = false, onSwitchToPro }) {
+  const [feeExpanded, setFeeExpanded] = useState(false)
   const total = data?.result?.totalPrice
   const details = data?.result?.details || {}
   const rates = data?.centralBankCurrencyRate?.form || {}
@@ -118,15 +124,15 @@ export default function ImportSection({ data }) {
   return (
     <div className="space-y-4">
       {/* Итог + курс */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2 bg-gradient-to-br from-brand to-brand-dark rounded-2xl p-6 text-white shadow-lg shadow-brand/20">
+      <div className={compact ? 'grid grid-cols-1 gap-4' : 'grid grid-cols-1 lg:grid-cols-3 gap-4'}>
+        <div className={compact ? 'rounded-2xl bg-gradient-to-br from-brand-dark to-darker p-6 text-white' : 'lg:col-span-2 rounded-2xl bg-gradient-to-br from-brand-dark to-darker p-6 text-white'}>
           <div className="flex items-center gap-2 mb-3">
             <Wallet className="w-4 h-4 opacity-80" />
             <span className="text-xs uppercase tracking-wider opacity-80 font-semibold">
               Итого «под ключ»
             </span>
           </div>
-          <div className="text-4xl font-extrabold tracking-tight">
+          <div className="text-4xl font-extrabold tracking-tight tabular-nums">
             {formatMoney(total)}
           </div>
           <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-sm opacity-85">
@@ -139,7 +145,12 @@ export default function ImportSection({ data }) {
               </strong>
             </span>
             <span>
-              Направление: <strong>{data.importCountry || 'Япония'}</strong>
+              Направление:{' '}
+              <strong>
+                {IMPORT_COUNTRY_LABELS[data.importCountry?.toLowerCase()] ||
+                  data.importCountry ||
+                  'Япония'}
+              </strong>
             </span>
             <span>
               Цель:{' '}
@@ -150,11 +161,23 @@ export default function ImportSection({ data }) {
               </strong>
             </span>
           </div>
+          {compact && (
+            <p className="mt-4 border-t border-white/20 pt-3 text-xs leading-5 text-white/80">
+              Доступна детализация расходов, переключитесь в режим{' '}
+              <button
+                type="button"
+                onClick={onSwitchToPro}
+                className="font-bold text-white underline decoration-white/70 underline-offset-2 transition hover:text-white/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              >
+                Полный отчет
+              </button>
+            </p>
+          )}
         </div>
 
-        <div className="bg-white border border-border rounded-2xl p-5">
+        {!compact && <div className="bg-white border border-border rounded-2xl p-5">
           <div className="flex items-center gap-2 mb-3">
-            <Percent className="w-4 h-4 text-brand" />
+            <Percent className="w-4 h-4 text-brand-dark" />
             <span className="text-xs uppercase tracking-wider font-semibold text-muted">
               Курс ЦБ РФ
             </span>
@@ -178,11 +201,11 @@ export default function ImportSection({ data }) {
               </div>
             ))}
           </div>
-        </div>
+        </div>}
       </div>
 
       {/* Структура затрат */}
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
+      {!compact && <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
         <div className="lg:col-span-3 bg-white border border-border rounded-2xl overflow-hidden">
           <table className="w-full text-sm">
             <thead className="bg-surface">
@@ -201,7 +224,7 @@ export default function ImportSection({ data }) {
                   <td className="px-4 py-2.5 font-semibold text-dark">
                     {priceRow.label}
                   </td>
-                  <td className="px-4 py-2.5 text-right font-semibold text-dark whitespace-nowrap">
+                  <td className="px-4 py-2.5 text-right font-semibold text-dark whitespace-nowrap tabular-nums">
                     {priceRow.display}
                   </td>
                 </tr>
@@ -216,17 +239,26 @@ export default function ImportSection({ data }) {
                       {group.label}
                     </td>
                   </tr>
-                  {group.itemRows.map((row) => (
-                    <tr
-                      key={row.key || row.name}
-                      className="border-t border-border/60"
-                    >
-                      <td className="px-4 py-2 pl-7 text-muted">{row.label}</td>
-                      <td className="px-4 py-2 text-right text-dark whitespace-nowrap">
-                        {row.display}
-                      </td>
-                    </tr>
-                  ))}
+                  {group.itemRows.map((row) =>
+                    row.key === 'RECYCLING_FEE' ? (
+                      <RecyclingFeeRow
+                        key={row.key}
+                        row={row}
+                        expanded={feeExpanded}
+                        onToggle={() => setFeeExpanded((value) => !value)}
+                      />
+                    ) : (
+                      <tr
+                        key={row.key || row.name}
+                        className="border-t border-border/60"
+                      >
+                        <td className="px-4 py-2 pl-7 text-muted">{row.label}</td>
+                        <td className="px-4 py-2 text-right text-dark whitespace-nowrap tabular-nums">
+                          {row.display}
+                        </td>
+                      </tr>
+                    ),
+                  )}
                 </Fragment>
               ))}
               {!priceRow && groups.length === 0 && (
@@ -255,13 +287,13 @@ export default function ImportSection({ data }) {
                     <span className="min-w-0 flex-1 text-sm leading-5 text-muted">
                       {row.label}
                     </span>
-                    <span className="text-xs font-semibold text-dark whitespace-nowrap shrink-0 pl-2">
+                    <span className="shrink-0 whitespace-nowrap pl-2 text-xs font-semibold text-dark tabular-nums">
                       {formatNumber(row.value)}
                     </span>
                   </div>
                   <div className="h-2 rounded-full bg-surface overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-brand to-accent"
+                      className="h-full rounded-full bg-brand/70"
                       style={{
                         width: `${Math.min(Math.max((row.value / totalValue) * 100, 0), 100)}%`,
                       }}
@@ -271,10 +303,10 @@ export default function ImportSection({ data }) {
               ))}
           </div>
         </div>
-      </div>
+      </div>}
 
       {/* Параметры запроса к калькулятору */}
-      {data.form && (
+      {!compact && data.form && (
         <div className="bg-white border border-border rounded-2xl p-5">
           <h3 className="text-xs uppercase tracking-wider font-semibold text-muted mb-3">
             Параметры расчёта
@@ -334,6 +366,78 @@ export default function ImportSection({ data }) {
         </div>
       )}
     </div>
+  )
+}
+
+function RecyclingFeeRow({ row, expanded, onToggle }) {
+  const id = useId()
+  return (
+    <Fragment>
+      <tr className="border-t border-border/60">
+        <td className="px-4 py-2 pl-7 text-muted">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span>{row.label}</span>
+            <button
+              type="button"
+              aria-expanded={expanded}
+              aria-controls={id}
+              onClick={onToggle}
+              className="inline-flex items-center gap-1 rounded-lg px-1.5 py-1 text-xs font-semibold text-brand-dark transition hover:bg-brand-light focus-visible:outline-2 focus-visible:outline-brand"
+            >
+              <CircleHelp className="h-3.5 w-3.5" aria-hidden="true" />
+              {expanded ? 'Скрыть пояснение' : 'Что это'}
+              <ChevronDown
+                aria-hidden="true"
+                className={clsx('h-3.5 w-3.5 transition-transform', expanded && 'rotate-180')}
+              />
+            </button>
+          </div>
+        </td>
+        <td className="px-4 py-2 text-right text-dark whitespace-nowrap tabular-nums">
+          {row.display}
+        </td>
+      </tr>
+      <tr hidden={!expanded} className="border-t border-border/60">
+        <td colSpan={2} className="bg-surface/60 px-4 py-3 pl-7">
+          <div id={id} className="max-w-[72ch] space-y-2 text-sm leading-6 text-muted">
+            <p>
+              Утилизационный сбор — разовый платёж за будущую утилизацию
+              автомобиля, его платят при ввозе.
+            </p>
+            <p>
+              Ориентир для физлица при ввозе для себя:{' '}
+              <strong className="font-semibold text-dark">5 200 ₽</strong> — для
+              автомобиля старше трёх лет с двигателем внутреннего сгорания
+              объёмом до 3 000 см³ и мощностью до 117,68 кВт (≈160 л.с.) при
+              выполнении условий льготы. Для электромобилей и последовательных
+              гибридов граница другая — 58,84 кВт по максимальной 30-минутной
+              мощности. Свыше порогов применяется коммерческая ставка.
+            </p>
+            <p>
+              Сумма в строке выше берётся из ответа калькулятора. Уточните{' '}
+              <a
+                href="https://news.drom.ru/101656.html"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-brand-dark underline decoration-brand-soft underline-offset-2 hover:text-brand"
+              >
+                на Дроме
+              </a>{' '}
+              или{' '}
+              <a
+                href="https://customs.gov.ru/fiz/uplata-tamozhennyx-platezhej/uplata-utilizaczionnogo-sbora/utilizaczionnyj-sbor-na-kolesnye-transportnye-sredstva/ischislenie-utilizaczionnogo-sbora"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-brand-dark underline decoration-brand-soft underline-offset-2 hover:text-brand"
+              >
+                в справочнике
+              </a>
+              .
+            </p>
+          </div>
+        </td>
+      </tr>
+    </Fragment>
   )
 }
 
